@@ -126,6 +126,28 @@ tr.tot td{color:#fff;font-weight:900;border-top:1px solid var(--red)}
 .route span{font-size:10px;color:var(--mut)}
 .cta{display:block;text-align:center;margin-top:26px;padding:14px;border:1px solid var(--red);color:#fff;text-decoration:none;font-weight:700;background:#110809}
 footer{text-align:center;margin-top:30px;font-size:11px;color:var(--mut)}
+
+.rankbox{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--line);background:#0b0c0f}
+.rankbox .badge{width:54px;height:54px;flex:none;border:1px solid var(--gold);display:grid;place-items:center;font-size:24px;color:var(--gold);transform:rotate(45deg)}
+.rankbox .badge span{transform:rotate(-45deg)}
+.rankbox .rn{color:#fff;font-weight:900;font-size:16px}.rankbox .rs{font-size:12px;color:var(--mut)}
+.rankbox .nx{height:3px;background:#15181d;margin-top:6px;position:relative}.rankbox .nx i{position:absolute;right:0;top:0;bottom:0;background:var(--gold)}
+.streak{margin-inline-start:auto;text-align:center}
+.streak b{display:block;font-family:var(--mono);font-size:28px;color:var(--red2);line-height:1}
+.streak span{font-size:11px;color:var(--mut)}
+.streak.cold b{color:var(--mut)}
+.warn{margin-top:10px;padding:10px 12px;border:1px solid var(--gold);background:#16120a;color:var(--gold);font-size:13px}
+#stamp{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;pointer-events:none;background:rgba(0,0,0,.35)}
+#stamp div{border:5px solid var(--red2);color:var(--red2);font-family:var(--mono);font-size:34px;letter-spacing:.15em;padding:10px 22px;transform:rotate(-14deg) scale(3);opacity:0;text-align:center;text-shadow:0 0 18px rgba(255,45,56,.6)}
+#stamp div small{display:block;font-size:13px;letter-spacing:.2em;margin-top:4px}
+#stamp.go{display:flex}#stamp.go div{animation:slam .55s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes slam{to{transform:rotate(-14deg) scale(1);opacity:1}}
+#lvl{position:fixed;left:50%;top:18px;transform:translate(-50%,-120%);z-index:61;background:var(--gold);color:#111;padding:8px 16px;font-weight:900;transition:.4s;white-space:nowrap}
+#lvl.on{transform:translate(-50%,0)}
+body.alert .hero{border-color:var(--red2);animation:alertb 1.2s infinite}
+@keyframes alertb{50%{box-shadow:0 0 34px rgba(255,45,56,.45)}}
+.ra{display:none;background:var(--red);color:#fff;text-align:center;padding:6px;font-family:var(--mono);letter-spacing:.2em;font-size:12px;animation:blink 1s steps(1) infinite;margin-top:12px}
+body.alert .ra{display:block}
 .reveal{opacity:0;transform:translateY(10px);animation:rv .6s forwards}@keyframes rv{to{opacity:1;transform:none}}
 </style>
 </head>
@@ -145,6 +167,7 @@ footer{text-align:center;margin-top:30px;font-size:11px;color:var(--mut)}
   </div>
 </div>
 
+<div id="stamp"><div>MISSION<br>COMPLETE<small id="stampS"></small></div></div><div id="lvl"></div>
 <div id="app">
   <div class="top"><span class="mono">AGENT YM · <span id="clock"></span></span><button id="lockbtn">LOCK FILE</button></div>
   <div class="hero reveal">
@@ -154,6 +177,9 @@ footer{text-align:center;margin-top:30px;font-size:11px;color:var(--mut)}
     <div class="sub">٧ عمليات · ٣٦ محاضرة + ٢٤ معمل · كل يوم ليه أوامره</div>
     <div class="cd"><div><b id="cdD">--</b><span>يوم</span></div><div><b id="cdH">--</b><span>ساعة</span></div><div><b id="cdM">--</b><span>دقيقة</span></div></div>
     <div class="next" id="nextEx"></div>
+    <div class="ra" id="ra"></div>
+    <div class="rankbox"><div class="badge"><span id="rIcon">◇</span></div><div style="flex:1;min-width:0"><div class="mono" style="font-size:10px;color:var(--mut)">CLEARANCE LEVEL</div><div class="rn" id="rName"></div><div class="rs" id="rNext"></div><div class="nx"><i id="rBar"></i></div></div><div class="streak" id="stk"><b id="stkN">0</b><span>🔥 streak</span></div></div>
+    <div id="warn"></div>
     <div class="meter"><div class="bar"><i id="allBar" style="width:0"></i></div><div class="lbl"><span id="allTxt"></span><span class="mono">MISSION LOG</span></div></div>
   </div>
 
@@ -195,6 +221,9 @@ var TYPES={heavy:"MISSION",mid:"BRIEFING",lab:"STEALTH",rest:"SAFE HOUSE",exam:"
 var MENTOR={heavy:"Castle: افتح الملف، اقفل المهمة، ومتبصش ورا.",mid:"البروفيسور: اسمع الـ case كويس. ده المخطط بتاع الأسبوع.",lab:"Scofield: يوم هادي. ركّز في المعمل، صوّر كل slide، و Anki قبل النوم.",rest:"Safe house: ريّح. العقل المدبر محتاج يفصل.",exam:"اللحظة اللي الخطة كلها اتعملت عشانها. نَفَس عميق، وادخل."};
 var EXAMS=[["2027-01-02T09:00:00+02:00","امتحان MCQ نص الموديول"],["2027-01-17T09:00:00+02:00","امتحان OSPE"],["2027-01-19T09:00:00+02:00","امتحان MCQ"],["2027-01-20T09:00:00+02:00","امتحان MEQ"]];
 var MON={Dec:11,Jan:0};
+var RANKS=[[0,"Rookie","◇","لسه داخل اللعبة."],[3,"Fox River Inmate","⛓","أول خطوة في الهروب."],[7,"Scofield's Crew","⌖","بقيت جزء من الخطة."],[12,"Berlin","♞","ثقة وقسوة على المحاضرات."],[18,"The Punisher","☠","مفيش رحمة مع الكسل."],[25,"The Mastermind","♛","البروفيسور بنفسه."],[32,"Legend","★","الخطة اتنفذت كاملة."]];
+function rankOf(n){var r=RANKS[0],i;for(i=0;i<RANKS.length;i++)if(n>=RANKS[i][0])r=RANKS[i];return r}
+
 function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function ub64(u){var s="";u=new Uint8Array(u);for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -229,9 +258,21 @@ function render(ops){
   ops.forEach(function(op,oi){op.days.forEach(function(d){d.key=d.date.replace(" ","");d.t=dateOf(d.date).getTime();all.push(d);if(d.t===tk)curOp=oi})});
   if(curOp<0){curOp=tk<all[0].t?0:ops.length-1;ops.forEach(function(op,oi){if(op.days[0].t<=tk)curOp=oi})}
   function save(){store(CHK,JSON.stringify(done))}
+  var lastRank=null;
+  function streak(){var s=0,i,idx=-1;for(i=0;i<all.length;i++){if(all[i].t<=tk)idx=i}
+    if(idx<0)return 0;var start=done[all[idx].key]?idx:(all[idx].t===tk?idx-1:idx);
+    for(i=start;i>=0;i--){if(done[all[i].key])s++;else if(all[i].type==="exam")continue;else break}return s}
   function stats(){var n=0;all.forEach(function(d){if(done[d.key])n++});document.getElementById("allBar").style.width=(n/all.length*100)+"%";document.getElementById("allTxt").textContent=n+" / "+all.length+" يوم متقفل";
+    var r=rankOf(n),ri=RANKS.indexOf(r),nr=RANKS[ri+1];document.getElementById("rName").textContent=r[1];document.getElementById("rIcon").textContent=r[2];
+    document.getElementById("rNext").textContent=nr?r[3]+" · فاضل "+(nr[0]-n)+" يوم لـ "+nr[1]:r[3];document.getElementById("rBar").style.width=nr?((n-r[0])/(nr[0]-r[0])*100)+"%":"100%";
+    if(lastRank&&lastRank!==r[1]&&ri>RANKS.map(function(x){return x[1]}).indexOf(lastRank)){var L=document.getElementById("lvl");L.textContent="PROMOTED: "+r[1]+" "+r[2];L.classList.add("on");setTimeout(function(){L.classList.remove("on")},2800)}
+    lastRank=r[1];
+    var s=streak();document.getElementById("stkN").textContent=s;document.getElementById("stk").classList.toggle("cold",s===0);
+    var W=document.getElementById("warn"),prev=all.filter(function(d){return d.t<tk&&d.type!=="exam"}).pop(),tdy=all.filter(function(d){return d.t===tk})[0];
+    if(prev&&!done[prev.key]){W.innerHTML='<div class="warn">☠ Castle: يوم '+esc(prev.day)+' عدّى من غير ما تقفله. '+(s===0?"الـ streak وقع. ابدأ من النهارده.":"")+'</div>'}
+    else if(tdy&&!done[tdy.key]&&new Date().getHours()>=20){W.innerHTML='<div class="warn">⚠ فاضل ساعات على نص الليل. اقفل مهمة النهارده قبل ما الـ streak يقع.</div>'}else W.innerHTML="";
     ops.forEach(function(op,oi){var c=0;op.days.forEach(function(d){if(done[d.key])c++});var el=document.getElementById("mini"+oi);if(el)el.style.width=(c/op.days.length*100)+"%";var t=document.getElementById("cnt"+oi);if(t)t.textContent=c+"/"+op.days.length+" يوم"})}
-  function toggle(k){done[k]=!done[k];if(!done[k])delete done[k];save();document.querySelectorAll('[data-k="'+k+'"]').forEach(function(r){r.classList.toggle("done",!!done[k])});stats()}
+  function toggle(k){var was=!!done[k];done[k]=!done[k];if(!was){var S=document.getElementById("stamp");setTimeout(function(){document.getElementById("stampS").textContent="🔥 STREAK "+streak()},0);S.classList.remove("go");void S.offsetWidth;S.classList.add("go");if(navigator.vibrate)navigator.vibrate(60);setTimeout(function(){S.classList.remove("go")},1300)}if(!done[k])delete done[k];save();document.querySelectorAll('[data-k="'+k+'"]').forEach(function(r){r.classList.toggle("done",!!done[k])});stats()}
   function items(d){return "<ul>"+d.items.map(function(x){return"<li>"+bidi(x)+"</li>"}).join("")+"</ul>"}
   // today
   var td=all.filter(function(d){return d.t===tk})[0],T=document.getElementById("today");
@@ -259,7 +300,7 @@ function render(ops){
     var c=document.getElementById("clock");c.textContent=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     if(!nx){document.getElementById("nextEx").textContent="كل الامتحانات خلصت. الهروب تم.";return}
     var s=Math.max(0,nx[0]-n)/1000;document.getElementById("cdD").textContent=Math.floor(s/86400);document.getElementById("cdH").textContent=String(Math.floor(s%86400/3600)).padStart(2,"0");document.getElementById("cdM").textContent=String(Math.floor(s%3600/60)).padStart(2,"0");
-    document.getElementById("nextEx").textContent="الهدف الجاي: "+nx[1]}
+    document.getElementById("nextEx").textContent="الهدف الجاي: "+nx[1];var al=s<3*86400;document.body.classList.toggle("alert",al);if(al)document.getElementById("ra").textContent="RED ALERT · "+nx[1]}
   tick();setInterval(tick,1000);
 }
 })();
