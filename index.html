@@ -162,7 +162,7 @@ body.alert .ra{display:block}
       <input id="pw" type="password" placeholder="ACCESS CODE" autocomplete="current-password" aria-label="Access code">
       <button type="submit">UNLOCK</button>
     </form>
-    <div class="rem mono" style="font-size:11px">SESSION AUTO-LOCKS AFTER 5 MIN IDLE</div>
+    <div class="rem mono" style="font-size:11px">SESSION AUTO-LOCKS AFTER 5 MIN</div>
     <div id="denied" class="mono">ACCESS DENIED</div>
   </div>
 </div>
@@ -241,7 +241,7 @@ var IDLE=5*60*1000,last=Date.now();
 function lockNow(){location.reload()}
 function open_(ops,key){
   document.getElementById("lock").style.display="none";document.getElementById("app").style.display="block";render(ops);
-  ["click","touchstart","keydown","scroll"].forEach(function(ev){window.addEventListener(ev,function(){last=Date.now()},{passive:true})});
+  last=Date.now();
   setInterval(function(){var left=IDLE-(Date.now()-last);if(left<=0)return lockNow();var s=Math.ceil(left/1000);document.getElementById("sess").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},1000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-last>IDLE)lockNow()});
 }
